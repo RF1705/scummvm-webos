@@ -2,6 +2,7 @@
 
 [![Release](https://img.shields.io/github/v/release/RF1705/scummvm-webos?label=webOS%20release)](https://github.com/RF1705/scummvm-webos/releases/latest)
 [![Build](https://img.shields.io/github/actions/workflow/status/RF1705/scummvm-webos/build.yml?branch=main&label=build)](https://github.com/RF1705/scummvm-webos/actions/workflows/build.yml)
+[![Downloads](https://img.shields.io/github/downloads/RF1705/scummvm-webos/total?label=downloads)](https://github.com/RF1705/scummvm-webos/releases)
 [![License](https://img.shields.io/github/license/RF1705/scummvm-webos)](LICENSE)
 ![Platform](https://img.shields.io/badge/platform-LG%20webOS-8B1C23)
 
@@ -19,15 +20,23 @@ The repository does not contain ScummVM itself or any game data. CI checks out
 an official ScummVM release, cross-compiles it with the webOSbrew NDK, and
 produces an installable ARM `.ipk`.
 
+## What's new in webOS 1.4.0
+
+- Updated to [ScummVM 2026.4.0](https://github.com/scummvm/scummvm/releases/tag/v2026.4.0).
+- Upstream audio mixing and sample-rate conversion optimizations, including the switch to Nuked-OPL3-fast.
+- Updated MADS engine configuration, retaining support for the consolidated engine.
+- Noticeably faster Thimbleweed Park startup observed during real-TV testing (not benchmarked).
+- Existing webOS startup, Magic Remote, Back button, subtitle options and suspend/resume improvements retained.
+
 ## Current target
 
 - LG webOS TV 1.x and 6.x (webOS 1 startup fixes merged in PR #11)
 - 32-bit ARMv7 (`arm`)
 - native SDL2 application
 - package ID: `org.scummvm.scummvm`
-- latest published webOS release: `scummvm_2026.3.0_webos_1.3.0`
-- webOS port/package version (development target): `1.4.0` (independent of upstream ScummVM `v2026.4.0`)
-- ScummVM core (development target): `v2026.4.0`
+- webOS port/package version: `1.4.0` (independent of upstream ScummVM)
+- ScummVM core: `v2026.4.0`
+- release tag: `scummvm_2026.4.0_webos_1.4.0` ([latest published release](https://github.com/RF1705/scummvm-webos/releases/latest))
 - OpenGL ES 2 renderer enabled
 
 The application can be installed and used through LG Developer Mode. Root is
@@ -77,25 +86,30 @@ Thimbleweed Park.
 
 ## Validation status
 
-The following functions have been tested on an LG OLED65B19LA running webOS
-6.5.3 with earlier builds. The updated ScummVM 2026.4.0 / webOS 1.4.0
-combination still requires real-device validation:
+ScummVM 2026.4.0 / webOS 1.4.0 passed the ARMv7 CI build and real-TV smoke tests
+for The Curse of Monkey Island, Thimbleweed Park, Magic Remote, subtitle options,
+Back and suspend/resume. Earlier builds were also tested on an LG OLED65B19LA
+running webOS 6.5.3. The table distinguishes current and earlier validation:
 
 | Function | Validation |
 | --- | --- |
-| Native application startup | Tested on TV |
-| Magic Remote | Tested on TV |
-| Magic Remote remote keys (Red/Green/Yellow/Blue, Channel ±) | Tested on TV |
-| Thimbleweed Park | Tested on TV |
-| Thimbleweed Park subtitle/audio options | Tested on TV |
-| OpenGL ES 2 renderer | Tested on TV |
-| OGG/Vorbis CD audio | Tested with Monkey Island |
-| FLAC decoding | Tested on TV |
-| MT-32 emulator | Tested with Sam & Max and MT-32 ROM files |
+| Native application startup | Tested with 1.4.0 |
+| The Curse of Monkey Island (SCUMM v8) | Tested with 1.4.0 |
+| Magic Remote | Tested with 1.4.0 |
+| Back button | Tested with 1.4.0 |
+| Magic Remote colour and channel keys | Tested with earlier builds |
+| Thimbleweed Park | Tested with 1.4.0; noticeably faster startup |
+| Thimbleweed Park subtitle options | Tested with 1.4.0 |
+| Thimbleweed Park audio options | Tested with earlier builds |
+| OpenGL ES 2 renderer | Thimbleweed Park tested with 1.4.0 |
+| OGG/Vorbis CD audio | Tested with Monkey Island on earlier builds |
+| FLAC decoding | Tested with earlier builds |
+| MT-32 emulator | Tested with Sam & Max and MT-32 ROM files on earlier builds |
 | MP3/libmad | Real sample decoded by the ARM target library in CI/QEMU |
 | MPEG-2/libmpeg2 | Real video frame decoded by the ARM target library in CI/QEMU |
 | Theora/libtheoradec | Real video frame decoded by the ARM target library in CI/QEMU |
-| Suspend/resume | Tested on TV |
+| Suspend/resume | Tested with 1.4.0 |
+| webOS 1 startup | Compatibility fixes retained; 1.4.0 hardware retest pending |
 | Gamepads | Not yet validated |
 
 The CI checks `USE_MT32EMU`, all enabled codec defines, and the presence of the
@@ -146,9 +160,12 @@ this repository.
 
 ## Install
 
-Install the generated `.ipk` using webOS Dev Manager, `ares-install`, or the
-Homebrew Channel's manual package installation. LG Developer Mode is
-sufficient.
+Download the latest published `.ipk` from the
+[GitHub releases page](https://github.com/RF1705/scummvm-webos/releases/latest)
+and install it using webOS Dev Manager, `ares-install`, or the Homebrew Channel's
+manual package installation. LG Developer Mode is sufficient.
+
+The 1.4.0 package is named `org.scummvm.scummvm_1.4.0_arm.ipk`.
 
 The package is a native homebrew application and is not intended for the LG
 Content Store.
@@ -205,15 +222,14 @@ The codec build directory can be reused until the toolchain or
 
 ## Homebrew Channel publication
 
-**Versioning:** The ScummVM engine version and the webOS port version are independent. For the upcoming release, ScummVM is updated to `v2026.4.0` and the webOS port becomes `1.4.0` (`appinfo.json` and Homebrew manifest). The IPK is named `org.scummvm.scummvm_1.4.0_arm.ipk`. Older published packages used `2026.3.0` as the app version; existing installations may require uninstall/reinstall instead of an in-place upgrade because the independent port version is numerically lower. Keep the same app ID and back up settings/savegames before reinstalling.
+**Versioning:** The ScummVM engine version and the webOS port version are independent. For webOS port `1.4.0`, ScummVM is updated to `v2026.4.0` and the package version is `1.4.0` (`appinfo.json` and Homebrew manifest). The IPK is named `org.scummvm.scummvm_1.4.0_arm.ipk`. Older published packages used `2026.3.0` as the app version; existing installations may require uninstall/reinstall instead of an in-place upgrade because the independent port version is numerically lower. Keep the same app ID and back up settings/savegames before reinstalling.
 
 The official store listing is staged in [homebrew/org.scummvm.scummvm.yml](homebrew/org.scummvm.scummvm.yml).
-After merging the ScummVM 2026.4.0 update in PR #10:
+The ScummVM 2026.4.0 update was merged in [PR #10](https://github.com/RF1705/scummvm-webos/pull/10) after CI and real-TV smoke tests. The release tag `scummvm_2026.4.0_webos_1.4.0` triggers the automated IPK, checksum and manifest publication.
 
-1. Run the GitHub Actions build and verify the resulting IPK on actual TVs.
-2. Create a tag matching `scummvm_2026.4.0_webos_1.4.0`. GitHub Actions builds and publishes the IPK, SHA-256 checksum, and manifest. Confirm the published version, package integrity, and artifact links.
-3. Submit `homebrew/org.scummvm.scummvm.yml` as `packages/org.scummvm.scummvm.yml` in [webosbrew/apps-repo](https://github.com/webosbrew/apps-repo). Disclose AI-assisted contributions as required by its rules, and include a real-device screenshot when available.
-4. The listing points to `releases/latest/download/org.scummvm.scummvm.manifest.json`, so future releases can be discovered without changing the catalog YAML.
+1. Verify the published version, package integrity, and artifact links after the release workflow completes.
+2. Submit `homebrew/org.scummvm.scummvm.yml` as `packages/org.scummvm.scummvm.yml` in [webosbrew/apps-repo](https://github.com/webosbrew/apps-repo). Disclose AI-assisted contributions as required by its rules, and include a real-device screenshot when available.
+3. The listing points to `releases/latest/download/org.scummvm.scummvm.manifest.json`, so future releases can be discovered without changing the catalog YAML.
 
 The app is not bundled with game files. The upstream engine is GPL-3.0-or-later; the packaging code is MIT-licensed.
 
@@ -233,7 +249,7 @@ ScummVM keymapper.
 
 Further validation across additional TV models and games is still encouraged.
 
-##Additional webOS-specific improvements include:
+## Additional webOS-specific improvements
 
 - OpenGL ES 2 renderer support
 - native application lifecycle integration
