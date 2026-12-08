@@ -1,5 +1,5 @@
 title: ScummVM
-iconUri: https://raw.githubusercontent.com/scummvm/scummvm/v2026.3.0/dists/emscripten/assets/scummvm-192.png
+iconUri: https://raw.githubusercontent.com/scummvm/scummvm/v2026.4.0/dists/emscripten/assets/scummvm-192.png
 manifestUrl: https://github.com/RF1705/scummvm-webos/releases/latest/download/org.scummvm.scummvm.manifest.json
 category: game
 pool: main

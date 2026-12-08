@@ -26,8 +26,8 @@ produces an installable ARM `.ipk`.
 - native SDL2 application
 - package ID: `org.scummvm.scummvm`
 - latest published webOS release: `scummvm_2026.3.0_webos_1.3.0`
-- webOS port/package version: `1.3.0` (independent of upstream ScummVM `v2026.3.0`)
-- ScummVM core: `v2026.3.0`
+- webOS port/package version (development target): `1.4.0` (independent of upstream ScummVM `v2026.4.0`)
+- ScummVM core (development target): `v2026.4.0`
 - OpenGL ES 2 renderer enabled
 
 The application can be installed and used through LG Developer Mode. Root is
@@ -78,7 +78,8 @@ Thimbleweed Park.
 ## Validation status
 
 The following functions have been tested on an LG OLED65B19LA running webOS
-6.5.3:
+6.5.3 with earlier builds. The updated ScummVM 2026.4.0 / webOS 1.4.0
+combination still requires real-device validation:
 
 | Function | Validation |
 | --- | --- |
@@ -204,13 +205,13 @@ The codec build directory can be reused until the toolchain or
 
 ## Homebrew Channel publication
 
-**Versioning:** The ScummVM engine version and the webOS port version are independent. For this release, ScummVM remains `v2026.3.0` and the webOS port becomes `1.3.0` (`appinfo.json` and Homebrew manifest). The IPK is named `org.scummvm.scummvm_1.3.0_arm.ipk`. Older published packages used `2026.3.0` as the app version; existing installations may require uninstall/reinstall instead of an in-place upgrade because `1.3.0` is numerically lower. Keep the same app ID and back up settings/savegames before reinstalling.
+**Versioning:** The ScummVM engine version and the webOS port version are independent. For the upcoming release, ScummVM is updated to `v2026.4.0` and the webOS port becomes `1.4.0` (`appinfo.json` and Homebrew manifest). The IPK is named `org.scummvm.scummvm_1.4.0_arm.ipk`. Older published packages used `2026.3.0` as the app version; existing installations may require uninstall/reinstall instead of an in-place upgrade because the independent port version is numerically lower. Keep the same app ID and back up settings/savegames before reinstalling.
 
 The official store listing is staged in [homebrew/org.scummvm.scummvm.yml](homebrew/org.scummvm.scummvm.yml).
-After merging the webOS 1 compatibility changes in PR #11 and this release preparation:
+After merging the ScummVM 2026.4.0 update in PR #10:
 
 1. Run the GitHub Actions build and verify the resulting IPK on actual TVs.
-2. Create a tag matching `scummvm_2026.3.0_webos_1.3.0`. GitHub Actions builds and publishes the IPK, SHA-256 checksum, and manifest. Confirm the published version, package integrity, and artifact links.
+2. Create a tag matching `scummvm_2026.4.0_webos_1.4.0`. GitHub Actions builds and publishes the IPK, SHA-256 checksum, and manifest. Confirm the published version, package integrity, and artifact links.
 3. Submit `homebrew/org.scummvm.scummvm.yml` as `packages/org.scummvm.scummvm.yml` in [webosbrew/apps-repo](https://github.com/webosbrew/apps-repo). Disclose AI-assisted contributions as required by its rules, and include a real-device screenshot when available.
 4. The listing points to `releases/latest/download/org.scummvm.scummvm.manifest.json`, so future releases can be discovered without changing the catalog YAML.
 
