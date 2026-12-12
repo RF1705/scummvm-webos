@@ -25,7 +25,7 @@ env:
   SCUMMVM_REF: ${{ inputs.scummvm_ref || 'v2026.4.0' }}
   SDK_ARCHIVE: arm-webos-linux-gnueabi_sdk-buildroot-x86_64.tar.gz
   SDL2_ARCHIVE_URL: https://github.com/webosbrew/SDL-webOS/releases/download/release-2.32.10-webos.1/SDL2-2.32.10-webos-abi.tar.gz
-  WEBOS_PACKAGE_VERSION: 1.4.0
+  WEBOS_PACKAGE_VERSION: 1.4.1
 
 jobs:
   build:
