@@ -78,6 +78,7 @@ engines=(
   dreamweb
   gob
   groovie
+  he
   hugo
   kyra
   lure
