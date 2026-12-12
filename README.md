@@ -20,6 +20,20 @@ The repository does not contain ScummVM itself or any game data. CI checks out
 an official ScummVM release, cross-compiles it with the webOSbrew NDK, and
 produces an installable ARM `.ipk`.
 
+## webOS 1.5.0 (in development)
+
+- Red opens the Global Main Menu by default during gameplay. Colour and channel
+  keys can be reassigned in the ScummVM keymapper.
+- New engines include Adventure Game Studio (`ags`), Sanitarium (`asylum`),
+  Sołtys (`cge`), I Have No Mouth, and I Must Scream (`saga` / `ihnm`),
+  and Little Big Adventure (`twine`).
+- The build includes SCI32 and Humongous Entertainment (HE71+) support.
+- The package includes ScummVM support files for the enabled engines, such as
+  `sky.cpt`, `kyra.dat` and `queen.tbl`. You still need your own game files.
+
+Thanks to [WhyNott](https://github.com/WhyNott/scummvm-webos) for the remote,
+engine, packaging and incremental build changes.
+
 ## What's new in webOS 1.4.0
 
 - Updated to [ScummVM 2026.4.0](https://github.com/scummvm/scummvm/releases/tag/v2026.4.0).
@@ -34,9 +48,9 @@ produces an installable ARM `.ipk`.
 - 32-bit ARMv7 (`arm`)
 - native SDL2 application
 - package ID: `org.scummvm.scummvm`
-- webOS port/package version: `1.4.0` (independent of upstream ScummVM)
+- webOS development package version: `1.5.0` (independent of upstream ScummVM)
 - ScummVM core: `v2026.4.0`
-- release tag: `scummvm_2026.4.0_webos_1.4.0` ([latest published release](https://github.com/RF1705/scummvm-webos/releases/latest))
+- published packages: [GitHub Releases](https://github.com/RF1705/scummvm-webos/releases/latest)
 - OpenGL ES 2 renderer enabled
 
 The application can be installed and used through LG Developer Mode. Root is
@@ -72,7 +86,8 @@ webOS ARM soft-float ABI:
 - libmad for MP3-compressed audio;
 - FLAC for lossless compressed audio;
 - libmpeg2 for MPEG-1 and MPEG-2 video;
-- libtheoradec for Theora video.
+- libtheoradec for Theora video
+- giflib for GIF decoding
 
 Static linking keeps the package self-contained and avoids depending on codec
 libraries installed by a particular TV firmware. VP8/VP9 through libvpx and
@@ -165,7 +180,7 @@ Download the latest published `.ipk` from the
 and install it using webOS Dev Manager, `ares-install`, or the Homebrew Channel's
 manual package installation. LG Developer Mode is sufficient.
 
-The 1.4.0 package is named `org.scummvm.scummvm_1.4.0_arm.ipk`.
+The package name follows `org.scummvm.scummvm_<version>_arm.ipk`.
 
 The package is a native homebrew application and is not intended for the LG
 Content Store.
@@ -210,12 +225,19 @@ CODEC_SOURCE_DIR=/tmp/scummvm-webos-codec-sources \
 CODEC_PREFIX="$CODEC_PREFIX" \
   bash tests/test-codecs.sh
 
-SCUMMVM_SOURCE_DIR=/path/to/scummvm \
-  CODEC_PREFIX="$CODEC_PREFIX" \
-  bash scripts/build-webos.sh
+export SCUMMVM_SOURCE_DIR=/path/to/scummvm
+export WEBOS_PACKAGE_VERSION=1.5.0
+bash scripts/build-webos.sh
 
 bash scripts/package-webos.sh
 ```
+
+Use `INCREMENTAL=1 bash scripts/build-webos.sh` for repeated local builds.
+The script reuses the configuration only when its saved inputs match. Changing
+the engine list, configure options or codec archives triggers a clean build.
+Run without `INCREMENTAL` after replacing the SDK or switching source trees.
+Local builds default to `build/scummvm-webos`. Keep `CODEC_PREFIX` outside
+`BUILD_DIR` and use the same `BUILD_DIR` for compilation and packaging.
 
 The codec build directory can be reused until the toolchain or
 `scripts/build-codecs.sh` changes.
@@ -242,10 +264,17 @@ suspend/resume handling, OGG/Vorbis, FLAC, MP3, MPEG-2, Theora and MT-32
 emulation. Thimbleweed Park has been successfully tested on a real TV,
 including subtitle/audio settings, Magic Remote support and native gameplay.
 
-The webOS build additionally exposes the coloured remote buttons (Red, Green,
-Yellow and Blue) as assignable ScummVM function keys (F13–F16) together with
-Channel Up/Down (F17/F18), allowing users to bind them through the standard
-ScummVM keymapper.
+### Magic Remote controls
+
+| Button | ScummVM key | Default action |
+| --- | --- | --- |
+| Red | F13 | Global Main Menu (Ctrl+F5) |
+| Green, Yellow, Blue | F14, F15, F16 | Remappable |
+| Channel Up, Channel Down | F17, F18 | Remappable |
+| Back | Escape | Game-specific or launcher exit confirmation |
+
+Existing custom mappings may override the defaults. Menu actions such as saving
+and loading depend on the running game.
 
 Further validation across additional TV models and games is still encouraged.
 

@@ -3,7 +3,7 @@ set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source_dir="${SCUMMVM_SOURCE_DIR:-$repo_root/upstream}"
-build_dir="${BUILD_DIR:-$repo_root/build}"
+build_dir="${BUILD_DIR:-$repo_root/build/scummvm-webos}"
 codec_prefix="${CODEC_PREFIX:-$repo_root/build/codecs}"
 cross_patch="$repo_root/patches/0001-configure-webos-arm-little-endian.patch"
 launch_patch="$repo_root/patches/0002-ignore-webos-launch-parameters.patch"
@@ -40,6 +40,7 @@ required_codec_archives=(
   libmpeg2convert.a
   libtheora.a
   libtheoradec.a
+  libgif.a
 )
 
 for archive in "${required_codec_archives[@]}"; do
@@ -70,7 +71,10 @@ python3 "$source_patcher" "$source_dir"
 engines=(
   agi
   agos
+  ags
+  asylum
   bladerunner
+  cge
   cine
   cruise
   director
@@ -90,6 +94,7 @@ engines=(
   parallaction
   queen
   saga
+  ihnm
   sci
   sci32
   scumm
@@ -103,13 +108,41 @@ engines=(
   toon
   touche
   tucker
+  twine
   twp
   zvision
 )
 
 engine_list="$(IFS=,; echo "${engines[*]}")"
 
-rm -rf "$build_dir"
+# Keep the codec prefix outside the directory removed by clean builds.
+if [[ "$(realpath -m "$codec_prefix")/" == "$(realpath -m "$build_dir")/"* ]]; then
+  echo "CODEC_PREFIX must be outside BUILD_DIR" >&2
+  exit 1
+fi
+
+# Invalidate the local configuration on changes to engines, flags, SDK or codecs.
+stamp="$build_dir/.webos-config"
+signature="$(
+  {
+    printf '%s\0' "$source_dir" "$codec_prefix" "$STAGING_DIR" "$CC" "$CXX" \
+      "$engine_list" "${CFLAGS:-}" "${CPPFLAGS:-}" "${CXXFLAGS:-}" "${LDFLAGS:-}"
+    "$CC" --version
+    "$CXX" --version
+    sha256sum "${BASH_SOURCE[0]}" "$source_dir/configure" "$source_dir/engines.awk" \
+      "$source_dir"/engines/*/configure.engine "$repo_root/tools/sdl2-config-webos" \
+      "$codec_prefix"/lib/*.a
+  } | sha256sum
+)"
+incremental=0
+if [[ "${INCREMENTAL:-0}" == 1 && -s "$stamp" && "$(<"$stamp")" == "$signature" &&
+      -s "$build_dir/config.mk" && -s "$build_dir/config.h" &&
+      -s "$build_dir/Makefile" && -s "$build_dir/configure-summary.txt" ]]; then
+  incremental=1
+  echo "Reusing webOS build configuration"
+else
+  rm -rf "$build_dir"
+fi
 mkdir -p "$build_dir"
 cd "$build_dir"
 
@@ -138,52 +171,56 @@ export CXXFLAGS="${CXXFLAGS:-} -Os -ffunction-sections -fdata-sections -mcpu=cor
 # $$ survives make, while the single quotes keep the shell from expanding it.
 export LDFLAGS="-L$codec_prefix/lib ${LDFLAGS:-} -Wl,--gc-sections -Wl,-rpath,'\$\$ORIGIN/lib'"
 
-"$source_dir/configure" \
-  --host=arm-webos-linux-gnueabi \
-  --backend=sdl \
-  --enable-release \
-  --disable-debug \
-  --disable-Werror \
-  --disable-all-engines \
-  --enable-engine="$engine_list" \
-  --disable-detection-full \
-  --enable-ext-neon \
-  --enable-vkeybd \
-  --enable-mt32emu \
-  --enable-freetype2 \
-  --enable-ogg \
-  --enable-vorbis \
-  --disable-tremor \
-  --enable-flac \
-  --enable-mad \
-  --enable-mpeg2 \
-  --enable-theoradec \
-  --disable-vpx \
-  --disable-faad \
-  --with-ogg-prefix="$codec_prefix" \
-  --with-vorbis-prefix="$codec_prefix" \
-  --with-flac-prefix="$codec_prefix" \
-  --with-mad-prefix="$codec_prefix" \
-  --with-mpeg2-prefix="$codec_prefix" \
-  --with-theoradec-prefix="$codec_prefix" \
-  --disable-taskbar \
-  --disable-cloud \
-  --disable-eventrecorder \
-  --disable-updates \
-  --disable-tts \
-  --disable-system-dialogs \
-  --disable-alsa \
-  --disable-seq-midi \
-  --disable-timidity \
-  --disable-fluidsynth \
-  --disable-fluidlite \
-  --disable-sonivox \
-  --disable-libcurl \
-  --disable-sdlnet \
-  --disable-enet \
-  --disable-discord \
-  --opengl-mode=gles2 \
-  --disable-tinygl | tee "$build_dir/configure-summary.txt"
+if (( ! incremental )); then
+  "$source_dir/configure" \
+    --host=arm-webos-linux-gnueabi \
+    --backend=sdl \
+    --enable-release \
+    --disable-debug \
+    --disable-Werror \
+    --disable-all-engines \
+    --enable-engine="$engine_list" \
+    --disable-detection-full \
+    --enable-ext-neon \
+    --enable-vkeybd \
+    --enable-mt32emu \
+    --enable-freetype2 \
+    --enable-ogg \
+    --enable-vorbis \
+    --disable-tremor \
+    --enable-flac \
+    --enable-mad \
+    --enable-mpeg2 \
+    --enable-theoradec \
+    --disable-vpx \
+    --disable-faad \
+    --enable-gif \
+    --with-gif-prefix="$codec_prefix" \
+    --with-ogg-prefix="$codec_prefix" \
+    --with-vorbis-prefix="$codec_prefix" \
+    --with-flac-prefix="$codec_prefix" \
+    --with-mad-prefix="$codec_prefix" \
+    --with-mpeg2-prefix="$codec_prefix" \
+    --with-theoradec-prefix="$codec_prefix" \
+    --disable-taskbar \
+    --disable-cloud \
+    --disable-eventrecorder \
+    --disable-updates \
+    --disable-tts \
+    --disable-system-dialogs \
+    --disable-alsa \
+    --disable-seq-midi \
+    --disable-timidity \
+    --disable-fluidsynth \
+    --disable-fluidlite \
+    --disable-sonivox \
+    --disable-libcurl \
+    --disable-sdlnet \
+    --disable-enet \
+    --disable-discord \
+    --opengl-mode=gles2 \
+    --disable-tinygl | tee "$build_dir/configure-summary.txt"
+fi
 
 echo "==== TWP configure diagnostics ===="
 grep -Ein 'twp|thimbleweed|imgui|opengl|shader|png|vorbis|gles' \
@@ -205,8 +242,6 @@ awk '
 
 required_engine_descriptions=(
   "SCUMM [v0-v6 games] [v7 & v8 games]"
-  "[HE71+ games]"
-  "SCI [all games]"
   "Mohawk [Living Books] [Myst] [Riven: The Sequel to Myst]"
   "Groovie [7th Guest]"
   "Cinematique evo 1"
@@ -223,6 +258,13 @@ required_engine_descriptions=(
   "Macromedia Director"
   "Z-Vision"
   "Thimbleweed Park"
+  "Adventure Game Studio"
+  "Sanitarium"
+  "CGE"
+  "[HE71+ games]"
+  "SCI [all games]"
+  "SAGA [all games]"
+  "Little Big Adventure"
 )
 
 for engine_description in "${required_engine_descriptions[@]}"; do
@@ -245,6 +287,7 @@ required_feature_defines=(
   USE_OPENGL_SHADERS
   USE_IMGUI
   USE_PNG
+  USE_GIF
 )
 
 for define in "${required_feature_defines[@]}"; do
@@ -259,6 +302,7 @@ if ! grep -Eq '^ENABLE_SCI32[[:space:]]*=[[:space:]]*1([[:space:]]|$)' "$build_d
   exit 1
 fi
 
+printf '%s\n' "$signature" > "$stamp"
 make -j"${JOBS:-$(getconf _NPROCESSORS_ONLN)}" scummvm
 
 "${STRIP:-strip}" "$build_dir/scummvm"

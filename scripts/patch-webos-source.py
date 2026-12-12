@@ -272,3 +272,65 @@ if marker not in text:
     print(f"patched: {path}")
 else:
     print(f"already patched: {path}")
+
+# The LG remote has no Ctrl+F5, so the Global Main Menu (Save/Load/Options/
+# Return to Launcher) was unreachable in engines that handle Back/Escape
+# themselves, e.g. SCI (Phantasmagoria 2). Map the Red button (F13, see the
+# keycode table above) to it by default; users can still remap it.
+path = source_dir / "backends/events/default/default-events.cpp"
+text = path.read_text(encoding="utf-8")
+marker = "WEBOS_RED_GLOBAL_MENU"
+if marker not in text:
+    old = (
+        "\tact = new Action(\"MENU\", _(\"Global Main Menu\"));\n"
+        "\tact->addDefaultInputMapping(\"C+F5\");\n"
+        "\tact->addDefaultInputMapping(\"JOY_START\");\n"
+    )
+    new = (
+        "\tact = new Action(\"MENU\", _(\"Global Main Menu\"));\n"
+        "\tact->addDefaultInputMapping(\"C+F5\");\n"
+        "\tact->addDefaultInputMapping(\"JOY_START\");\n"
+        "\t// WEBOS_RED_GLOBAL_MENU: LG remote Red button (F13).\n"
+        "\tact->addDefaultInputMapping(\"F13\");\n"
+    )
+    if old not in text:
+        raise SystemExit(f"global main menu anchor not found in {path}")
+    path.write_text(text.replace(old, new, 1), encoding="utf-8")
+    print(f"patched: {path}")
+else:
+    print(f"already patched: {path}")
+
+# SDL-webOS 2.32 reports the remote's colour and channel buttons by scancode
+# (Red..Blue = 486..489, Channel up/down = 480/481), not by the 0x2000xx
+# keycodes of older SDL-webOS builds that the keycode table expects. Turn the
+# scancodes into SDL's F13..F18 so they reach ScummVM as remappable keys.
+path = source_dir / "backends/events/sdl/sdl2-events.cpp"
+text = path.read_text(encoding="utf-8")
+marker = "WEBOS_REMOTE_SCANCODES"
+if marker not in text:
+    old = (
+        "\tif (static_cast<int>(keySym.scancode) == 482)\n"
+        "\t\treturn SDLK_ESCAPE;\n"
+        "\treturn keySym.sym;\n"
+    )
+    new = (
+        "\tif (static_cast<int>(keySym.scancode) == 482)\n"
+        "\t\treturn SDLK_ESCAPE;\n"
+        "\t// WEBOS_REMOTE_SCANCODES: colour and channel buttons of SDL-webOS 2.32.\n"
+        "\tswitch (static_cast<int>(keySym.scancode)) {\n"
+        "\tcase 486: return SDLK_F13; // red\n"
+        "\tcase 487: return SDLK_F14; // green\n"
+        "\tcase 488: return SDLK_F15; // yellow\n"
+        "\tcase 489: return SDLK_F16; // blue\n"
+        "\tcase 480: return SDLK_F17; // channel up\n"
+        "\tcase 481: return SDLK_F18; // channel down\n"
+        "\tdefault: break;\n"
+        "\t}\n"
+        "\treturn keySym.sym;\n"
+    )
+    if old not in text:
+        raise SystemExit(f"remote scancode anchor not found in {path}")
+    path.write_text(text.replace(old, new, 1), encoding="utf-8")
+    print(f"patched: {path}")
+else:
+    print(f"already patched: {path}")

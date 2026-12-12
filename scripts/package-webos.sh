@@ -3,7 +3,7 @@ set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source_dir="${SCUMMVM_SOURCE_DIR:-$repo_root/upstream}"
-build_dir="${BUILD_DIR:-$repo_root/build}"
+build_dir="${BUILD_DIR:-$repo_root/build/scummvm-webos}"
 dist_dir="${DIST_DIR:-$repo_root/dist}"
 package_dir="$dist_dir/package"
 
@@ -62,6 +62,28 @@ install -m 0644 \
   "$source_dir/backends/vkeybd/packs/vkeybd_default.zip" \
   "$source_dir/dists/engine-data/fonts.dat" \
   "$package_dir/"
+
+# Engine data files (sky.cpt, kyra.dat, queen.tbl, ...) for every enabled
+# engine, as listed by upstream's own engine_data.mk for this configuration.
+make --no-print-directory -s -C "$build_dir" -f - \
+    ENGINE_DATA_MK="$source_dir/dists/engine-data/engine_data.mk" \
+    print-engine-data > "$build_dir/webos-engine-data.txt" <<'MAKEFILE'
+include config.mk
+include $(ENGINE_DATA_MK)
+print-engine-data:
+	@printf '%s\n' $(DIST_FILES_LIST)
+MAKEFILE
+while IFS= read -r data_file; do
+  [[ -n "$data_file" ]] || continue
+  install -m 0644 "$source_dir/$data_file" "$package_dir/"
+  echo "Packaged engine data: $(basename "$data_file")"
+done < "$build_dir/webos-engine-data.txt"
+for required_data in sky.cpt kyra.dat queen.tbl; do
+  if [[ ! -s "$package_dir/$required_data" ]]; then
+    echo "Required engine data was not packaged: $required_data" >&2
+    exit 1
+  fi
+done
 
 find_sdk_library() {
   local name="$1"

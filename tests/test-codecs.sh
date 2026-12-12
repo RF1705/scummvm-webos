@@ -89,6 +89,7 @@ check_target_archive() {
 check_target_archive libmad.a mad_frame_decode
 check_target_archive libmpeg2.a mpeg2_parse
 check_target_archive libtheoradec.a th_decode_packetin
+check_target_archive libgif.a DGifOpen
 check_target_archive libogg.a ogg_sync_pageout
 
 echo "Native decoder tests and ARM target archive checks passed."

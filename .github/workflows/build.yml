@@ -25,7 +25,7 @@ env:
   SCUMMVM_REF: ${{ inputs.scummvm_ref || 'v2026.4.0' }}
   SDK_ARCHIVE: arm-webos-linux-gnueabi_sdk-buildroot-x86_64.tar.gz
   SDL2_ARCHIVE_URL: https://github.com/webosbrew/SDL-webOS/releases/download/release-2.32.10-webos.1/SDL2-2.32.10-webos-abi.tar.gz
-  WEBOS_PACKAGE_VERSION: 1.4.1
+  WEBOS_PACKAGE_VERSION: 1.5.0
 
 jobs:
   build:
@@ -148,11 +148,15 @@ jobs:
             .version == $version and
             .main == "scummvm.bin"
           ' dist/package/appinfo.json
+          test -s dist/package/sky.cpt
+          test -s dist/package/kyra.dat
+          test -s dist/package/queen.tbl
           test -s dist/package/fonts.dat
           test -s dist/package/translations.dat
           test -s dist/package/scummremastered.zip
           test -s dist/package/lib/libjpeg.so.8
           for archive in \
+            libgif.a \
             libogg.a \
             libvorbis.a \
             libvorbisfile.a \
@@ -210,6 +214,19 @@ jobs:
           test "$(jq -r '.ipkHash.sha256' dist/org.scummvm.scummvm.manifest.json)" = "$ipk_hash"
           test "$(jq -r '.ipkSize' dist/org.scummvm.scummvm.manifest.json)" = "$ipk_size"
           jq . dist/org.scummvm.scummvm.manifest.json
+
+      - name: Report IPK size
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          size=$(jq -r '.ipkSize' dist/org.scummvm.scummvm.manifest.json)
+          echo "IPK size in bytes: $size" >> "$GITHUB_STEP_SUMMARY"
+          if previous=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" \
+              --jq '[.assets[] | select(.name | endswith("_arm.ipk")) | .size][0]') &&
+              [[ "$previous" =~ ^[0-9]+$ ]]; then
+            printf 'Latest published IPK: %d bytes (%+d bytes change)\n' \
+              "$previous" "$((size - previous))" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Upload CI artifact
         uses: actions/upload-artifact@v4

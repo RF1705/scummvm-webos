@@ -190,12 +190,45 @@ build_theora() {
     --disable-examples
 }
 
+build_gif() {
+  local version=5.2.2
+  local archive="$download_dir/giflib-$version.tar.gz"
+  local source_dir="$build_root/giflib-$version"
+  local objects=()
+  local file
+
+  [[ -s "$prefix/lib/libgif.a" && -s "$prefix/include/gif_lib.h" ]] && return
+  download \
+    "https://downloads.sourceforge.net/giflib/giflib-$version.tar.gz" \
+    "$archive" \
+    "be7ffbd057cadebe2aa144542fd90c6838c6a083b5e8a9048b8ee3b66b29d5fb"
+  extract "$archive" "$source_dir"
+
+  # giflib ships a plain Makefile (no configure), so build the library
+  # sources directly for the webOS target.
+  (
+    cd "$source_dir"
+    for file in dgif_lib egif_lib gifalloc gif_err gif_font gif_hash openbsd-reallocarray quantize; do
+      "$CC" -Os -fPIC -ffunction-sections -fdata-sections \
+        -mcpu=cortex-a9 -mfloat-abi=softfp -mfpu=neon \
+        -c "$file.c" -o "$file.o"
+      objects+=("$file.o")
+    done
+    rm -f libgif.a
+    "$AR" rcs libgif.a "${objects[@]}"
+    "$RANLIB" libgif.a
+    install -D -m 0644 libgif.a "$prefix/lib/libgif.a"
+    install -D -m 0644 gif_lib.h "$prefix/include/gif_lib.h"
+  )
+}
+
 build_ogg
 build_vorbis
 build_flac
 build_mad
 build_mpeg2
 build_theora
+build_gif
 
 required_archives=(
   libogg.a
@@ -207,6 +240,7 @@ required_archives=(
   libmpeg2convert.a
   libtheora.a
   libtheoradec.a
+  libgif.a
 )
 
 for archive in "${required_archives[@]}"; do
