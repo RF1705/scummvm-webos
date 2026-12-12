@@ -20,19 +20,33 @@ The repository does not contain ScummVM itself or any game data. CI checks out
 an official ScummVM release, cross-compiles it with the webOSbrew NDK, and
 produces an installable ARM `.ipk`.
 
-## webOS 1.5.0 (in development)
+## What's new in webOS 1.5.0
 
-- Red opens the Global Main Menu by default during gameplay. Colour and channel
-  keys can be reassigned in the ScummVM keymapper.
-- New engines include Adventure Game Studio (`ags`), Sanitarium (`asylum`),
-  Sołtys (`cge`), I Have No Mouth, and I Must Scream (`saga` / `ihnm`),
-  and Little Big Adventure (`twine`).
-- The build includes SCI32 and Humongous Entertainment (HE71+) support.
-- The package includes ScummVM support files for the enabled engines, such as
-  `sky.cpt`, `kyra.dat` and `queen.tbl`. You still need your own game files.
+[Download webOS 1.5.0](https://github.com/RF1705/scummvm-webos/releases/tag/scummvm_2026.4.0_webos_1.5.0) · [Magic Remote controls](#magic-remote-controls)
+
+Press **Red** during gameplay to open ScummVM’s Global Main Menu. This gives
+you a way to save, load or return to the launcher even when a game uses Back
+for its own controls. Available actions depend on the game. You can remap
+the colour and channel buttons in the ScummVM keymapper.
+
+- **More games:** The webOS build now includes Adventure Game Studio (AGS),
+  SCI32 for later Sierra adventures, and support for *Sanitarium*, *Sołtys*,
+  *I Have No Mouth, and I Must Scream* and *Little Big Adventure*.
+- **Bundled support files:** The IPK includes files such as `sky.cpt`,
+  `kyra.dat` and `queen.tbl` for the enabled engines. You still need your
+  own game files.
+- **Build improvements:** Added GIF decoding, optional incremental local
+  builds and an IPK size comparison in GitHub Actions.
 
 Thanks to [WhyNott](https://github.com/WhyNott/scummvm-webos) for the remote,
-engine, packaging and incremental build changes.
+engine and build changes and [mjroro](https://github.com/mjroro/scummvm-webos)
+for SCI32 support and package checks.
+
+## What's new in webOS 1.4.1
+
+Added Humongous Entertainment (HE71+) support for games including *Pajama Sam*,
+*Putt-Putt*, *Freddi Fish* and *Spy Fox*. Thanks to
+[SloppyPuppy](https://github.com/RF1705/scummvm-webos/pull/14).
 
 ## What's new in webOS 1.4.0
 
@@ -48,7 +62,7 @@ engine, packaging and incremental build changes.
 - 32-bit ARMv7 (`arm`)
 - native SDL2 application
 - package ID: `org.scummvm.scummvm`
-- webOS development package version: `1.5.0` (independent of upstream ScummVM)
+- webOS package version: `1.5.0` (independent of upstream ScummVM)
 - ScummVM core: `v2026.4.0`
 - published packages: [GitHub Releases](https://github.com/RF1705/scummvm-webos/releases/latest)
 - OpenGL ES 2 renderer enabled
@@ -62,22 +76,17 @@ webOS launch metadata, and translate SDL application lifecycle events into a
 clean ScummVM suspend/resume sequence. They do not add a custom ScummVM
 backend.
 
-The initial **lite** profile contains the engines most useful for classic
-point-and-click adventures:
+### Included engines
 
-`agi`, `agos`, `drascula`, `gob`, `kyra`, `lure`, `queen`, `saga`, `sci`,
-`scumm`, `sky`, `sword1`, `sword2`, `teenagent`, `tinsel`, and `touche`.
+The ARMv7 package includes the following engines and subengines.
 
-The SCUMM engine explicitly includes its v7/v8 subengine for Full Throttle,
-The Dig, and The Curse of Monkey Island. CI fails the build if that subengine
-is not present.
-
-The Adventure Plus profile also contains `cine`, `cruise`,
-`dreamweb`, `groovie`, `hugo`, `made`, `mads`, `mohawk`,
-`parallaction`, `tony`, `toon`, `tucker`, `bladerunner`,
-`director`, `twp`, and `zvision`.
-
-Mohawk explicitly includes Myst and Riven.
+- **SCUMM** includes v7/v8 and HE71+ games.
+- **SCI** includes SCI32, **SAGA** includes IHNM and **Mohawk** includes Myst and Riven.
+- **Other engines** include `agi`, `agos`, `ags`, `asylum`, `bladerunner`, `cge`,
+  `cine`, `cruise`, `director`, `drascula`, `dreamweb`, `gob`, `groovie`, `hugo`,
+  `kyra`, `lure`, `made`, `mads`, `parallaction`, `queen`, `sky`, `sword1`,
+  `sword2`, `teenagent`, `tinsel`, `tony`, `toon`, `touche`, `tucker`, `twine`,
+  `twp` and `zvision`.
 
 The codec profile builds and statically links the following libraries for the
 webOS ARM soft-float ABI:
@@ -100,6 +109,8 @@ accelerated rendering for engines that require OpenGL, including
 Thimbleweed Park.
 
 ## Validation status
+
+The [1.5.0 release workflow](https://github.com/RF1705/scummvm-webos/actions/runs/48997458697) passed the ARMv7 build and package checks. The hardware results below refer to earlier versions.
 
 ScummVM 2026.4.0 / webOS 1.4.0 passed the ARMv7 CI build and real-TV smoke tests
 for The Curse of Monkey Island, Thimbleweed Park, Magic Remote, subtitle options,
@@ -180,7 +191,7 @@ Download the latest published `.ipk` from the
 and install it using webOS Dev Manager, `ares-install`, or the Homebrew Channel's
 manual package installation. LG Developer Mode is sufficient.
 
-The package name follows `org.scummvm.scummvm_<version>_arm.ipk`.
+For webOS 1.5.0, select `org.scummvm.scummvm_1.5.0_arm.ipk`.
 
 The package is a native homebrew application and is not intended for the LG
 Content Store.
@@ -244,10 +255,12 @@ The codec build directory can be reused until the toolchain or
 
 ## Homebrew Channel publication
 
-**Versioning:** The ScummVM engine version and the webOS port version are independent. For webOS port `1.4.0`, ScummVM is updated to `v2026.4.0` and the package version is `1.4.0` (`appinfo.json` and Homebrew manifest). The IPK is named `org.scummvm.scummvm_1.4.0_arm.ipk`. Older published packages used `2026.3.0` as the app version; existing installations may require uninstall/reinstall instead of an in-place upgrade because the independent port version is numerically lower. Keep the same app ID and back up settings/savegames before reinstalling.
+The webOS package version is independent of the ScummVM core version. The 1.5.0 IPK, `appinfo.json` and Homebrew manifest use `1.5.0` with ScummVM `v2026.4.0`.
+
+Older published packages used `2026.3.0` as the app version; existing installations may require uninstall/reinstall instead of an in-place upgrade because the independent port version is numerically lower. Keep the same app ID and back up settings/savegames before reinstalling.
 
 The official store listing is staged in [homebrew/org.scummvm.scummvm.yml](homebrew/org.scummvm.scummvm.yml).
-The ScummVM 2026.4.0 update was merged in [PR #10](https://github.com/RF1705/scummvm-webos/pull/10) after CI and real-TV smoke tests. The release tag `scummvm_2026.4.0_webos_1.4.0` triggers the automated IPK, checksum and manifest publication.
+The ScummVM 2026.4.0 update was merged in [PR #10](https://github.com/RF1705/scummvm-webos/pull/10) after CI and real-TV smoke tests. The release tag `scummvm_2026.4.0_webos_1.5.0` triggers the automated IPK, checksum and manifest publication.
 
 1. Verify the published version, package integrity, and artifact links after the release workflow completes.
 2. Submit `homebrew/org.scummvm.scummvm.yml` as `packages/org.scummvm.scummvm.yml` in [webosbrew/apps-repo](https://github.com/webosbrew/apps-repo). Disclose AI-assisted contributions as required by its rules, and include a real-device screenshot when available.
@@ -257,7 +270,7 @@ The app is not bundled with game files. The upstream engine is GPL-3.0-or-later;
 
 ## Project status
 
-The application has been validated on real LG webOS hardware.
+Earlier versions have been validated on real LG webOS hardware.
 
 The current build supports OpenGL ES 2 rendering, the LG Magic Remote,
 suspend/resume handling, OGG/Vorbis, FLAC, MP3, MPEG-2, Theora and MT-32
