@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/resource.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -192,6 +193,14 @@ __attribute__((constructor)) static void scummvm_webos_init(int argc,
 		dup2(log, STDOUT_FILENO);
 		dup2(log, STDERR_FILENO);
 		close(log);
+	}
+
+	/* Avoid filling the TV's internal storage with crash dumps. */
+	const char *enable_core_dumps = getenv("SCUMMVM_ENABLE_CORE_DUMPS");
+	if (enable_core_dumps == NULL || strcmp(enable_core_dumps, "1") != 0) {
+		const struct rlimit core_limit = {0, 0};
+		if (setrlimit(RLIMIT_CORE, &core_limit) < 0)
+			perror("setrlimit RLIMIT_CORE");
 	}
 
 	if (setenv("SDL_WEBOS_ACCESS_POLICY_KEYS_BACK", "true", 1) < 0)
